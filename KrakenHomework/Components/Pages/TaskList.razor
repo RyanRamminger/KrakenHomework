@@ -1,0 +1,131 @@
+﻿@page "/TaskList"
+@using KrakenHomework.Data.Entities
+@using BootstrapBlazor     
+@rendermode InteractiveServer
+
+
+
+<div style="display:flex; flex-direction: row; justify-content: center; align-content: center; gap: 5vh">
+
+    <div style="display: flex; flex-direction: column; width: 300px;">
+        <h3>To Do List</h3>
+
+        <div style="display:flex; flex-direction: column">
+
+            <label>Task Number</label>
+            <input style="margin-bottom: 20px" @bind-value="taskNumber" disabled />
+            
+
+            <label>Task Name</label>
+            <input style="margin-bottom: 20px" @bind-value="NewTask.TaskName" />
+
+            <label>Task Description</label>
+            <input style="margin-bottom: 20px" @bind-value="NewTask.TaskDescription" />
+
+            <button @onclick="CreateNewTask">Create New Task</button>
+            @if (showToast)
+            {
+                <div class="alert alert-danger" style="width: 100%">Complete the input fields before creating a new task</div>
+
+            }
+
+        </div>
+
+        <div>
+            @foreach (TaskToDo task in TasksToComplete)
+            {
+                <div style="border: solid, black; margin: 5px;" @key="task.TaskNumber">  <!-- had to ask ai for the key. helps keep html elements with moving objects-->
+                    <div>@task.TaskNumber</div>
+                    <div>@task.TaskName</div>
+                    <div>@task.TaskDescription</div>
+                    <label>
+
+                        Complete
+                        <input type="checkbox" @onchange="() => IsChecked(task)" />
+
+                    </label>
+
+                </div>
+            }
+        </div>
+
+    </div>
+
+    <div style="display:flex; flex-direction: column; width: 300px;">
+        <h3>Completed List</h3>
+
+        @foreach (TaskToDo completedTask in CompletedTasks)
+        {
+            <div style="border: solid, green; margin: 5px" @key="completedTask.TaskNumber">
+                <div>@completedTask.TaskNumber</div>
+                <div>@completedTask.TaskName</div>
+                <div>@completedTask.TaskDescription</div>
+
+                <label>Mark Incomplete</label>
+                <input type="checkbox" @onchange="() => IsChecked(completedTask)" />
+
+                <button @onclick="() => DeleteCompletedTask(completedTask)" style="margin-left: 10px">Delete Item</button>
+            </div>
+        }
+    </div>
+
+
+</div>
+
+
+@code {
+    public TaskToDo NewTask = new();
+    private int taskNumber = 1;
+    public List<TaskToDo> TasksToComplete = [];
+    public List<TaskToDo> CompletedTasks = [];
+    private bool showToast;
+
+
+
+    private async Task CreateNewTask()
+    {
+
+        if (!string.IsNullOrWhiteSpace(NewTask.TaskName) && !string.IsNullOrWhiteSpace(NewTask.TaskDescription))
+        {
+            NewTask.TaskNumber = taskNumber;
+            TasksToComplete.Add(NewTask);
+            NewTask = new();
+            taskNumber++;
+        }
+        else
+        {
+            showToast = true;
+
+            await Task.Delay(3000);  // 3 seconds
+
+            showToast = false;
+        }
+
+    }
+
+
+    private void IsChecked(TaskToDo task)
+    {
+        if (!task.IsCompleted)
+        {
+            CompletedTasks.Add(task);
+            TasksToComplete.Remove(task);
+            task.IsCompleted = true;
+        }
+        else
+        {
+            TasksToComplete.Add(task);
+            CompletedTasks.Remove(task);
+            task.IsCompleted = false;
+        }
+
+
+    }
+
+    private void DeleteCompletedTask(TaskToDo completedTask)
+    {
+      
+        CompletedTasks.Remove(completedTask);
+    }
+
+}
